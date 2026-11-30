@@ -610,7 +610,17 @@ public class MoreSettingsActivity extends BaseActivity {
      * 首次选择图片后保存一份未经裁剪的源图。后续重新调整直接使用这份源图，
      * 因此不需要用户再次选择同一张图片，也可以重新改变裁剪位置和缩放。
      */
+    private boolean isTrustedImageSourceUri(Uri uri) {
+        if (uri == null) return false;
+        String scheme = uri.getScheme();
+        return "content".equalsIgnoreCase(scheme);
+    }
+
     private Uri copyBackgroundSourceImageToPrivateStorage(Uri sourceUri) {
+        if (!isTrustedImageSourceUri(sourceUri)) {
+            return null;
+        }
+
         File directory = new File(getFilesDir(), "custom_background");
         if (!directory.exists() && !directory.mkdirs()) {
             return null;
